@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>eFootball League</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--navy:#050d1a;--navy2:#091425;--navy3:#0d1f36;--card:#0e1e35;--card2:#112340;--blue:#1a6bff;--blue2:#0d4fd4;--yellow:#f5c518;--yellow2:#d4a80e;--cyan:#00d4ff;--text:#c8d8f0;--muted:#5a7a9a;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--green:#00c853;--red:#ff3d3d;--orange:#ff8c00;--gold:#ffd700;--silver:#c0c0c0;--bronze:#cd7f32;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--navy);color:var(--text);min-height:100vh;overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(5,13,26,0.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:0 16px;}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:4px;height:56px;overflow-x:auto;}
+.nav-logo{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--yellow);letter-spacing:1px;white-space:nowrap;margin-right:10px;cursor:pointer;flex-shrink:0;}
+.nav-logo span{color:var(--blue);}
+.nb{padding:6px 12px;border:none;background:transparent;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;border-radius:6px;white-space:nowrap;transition:all .2s;}
+.nb:hover,.nb.active{color:var(--yellow);background:rgba(245,197,24,0.08);}
+.nav-sp{flex:1;}
+.page{display:none;padding-top:56px;min-height:100vh;}
+.page.active{display:block;}
+.hero{background:linear-gradient(135deg,#050d1a 0%,#0a1929 50%,#091e3a 100%);padding:52px 20px 40px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(26,107,255,0.13) 0%,transparent 65%);pointer-events:none;}
+.hero::after{content:'';position:absolute;bottom:-80px;left:-80px;width:350px;height:350px;background:radial-gradient(circle,rgba(245,197,24,0.07) 0%,transparent 65%);pointer-events:none;}
+.hero-inner{max-width:860px;margin:0 auto;text-align:center;position:relative;}
+.hero-badge{display:inline-block;background:rgba(245,197,24,0.1);border:1px solid rgba(245,197,24,0.28);color:var(--yellow);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 16px;border-radius:20px;margin-bottom:14px;}
+.hero h1{font-family:'Rajdhani',sans-serif;font-size:clamp(28px,6vw,58px);font-weight:700;color:#fff;line-height:1.05;}
+.hero h1 span{color:var(--yellow);}
+.hero-sub{font-size:15px;color:var(--muted);margin:10px auto 24px;max-width:460px;}
+.hero-stats{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;}
+.hs{text-align:center;}
+.hs-num{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--yellow);}
+.hs-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.cdb{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;max-width:660px;margin:22px auto 0;}
+.cd-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;}
+.cd-units{display:flex;gap:12px;}
+.cdu{text-align:center;}
+.cdu-n{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--cyan);line-height:1;}
+.cdu-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.nmi{text-align:right;}.nmi p{font-size:12px;color:var(--muted);}.nmi strong{color:#fff;font-size:14px;}
+.sec{max-width:1100px;margin:0 auto;padding:32px 20px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.sec-title{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:#fff;letter-spacing:0.5px;}
+.sec-title span{color:var(--yellow);}
+.sec-badge{font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--border);padding:3px 11px;border-radius:20px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.ch{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;}
+.ch-accent{width:3px;height:15px;background:var(--yellow);border-radius:2px;}
+.ch-title{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:0.5px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:13px;}
+@media(max-width:680px){.g2,.g3{grid-template-columns:1fr;}.g4{grid-template-columns:1fr 1fr;}}
+@media(max-width:400px){.g4{grid-template-columns:1fr;}}
+.nc{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:15px;transition:border-color .2s;}
+.ntag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:2px 9px;border-radius:4px;margin-bottom:8px;}
+.ntag.blue{background:rgba(26,107,255,0.15);color:var(--blue);}
+.ntag.yellow{background:rgba(245,197,24,0.13);color:var(--yellow);}
+.ntag.green{background:rgba(0,200,83,0.13);color:var(--green);}
+.nc h3{font-size:14px;font-weight:600;color:#fff;margin-bottom:5px;line-height:1.4;}
+.nc p{font-size:13px;color:var(--muted);line-height:1.6;}
+.nc-date{font-size:11px;color:var(--muted);margin-top:8px;}
+table{width:100%;border-collapse:collapse;}
+th{padding:9px 10px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;text-align:left;border-bottom:1px solid var(--border);}
+th.c,td.c{text-align:center;}
+td{padding:10px 10px;font-size:14px;color:var(--text);border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.015);}
+.pos{font-weight:700;color:var(--muted);font-size:13px;}
+.pos.gold{color:var(--gold);}.pos.silver{color:var(--silver);}.pos.bronze{color:var(--bronze);}
+.pts-big{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;color:var(--yellow);}
+.pr{display:flex;align-items:center;gap:9px;}
+.av{width:29px;height:29px;border-radius:50%;background:var(--navy3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--blue);flex-shrink:0;overflow:hidden;border:1.5px solid var(--border2);}
+.av img{width:100%;height:100%;object-fit:cover;}
+.pn{font-weight:600;color:#fff;font-size:14px;}.pt{font-size:11px;color:var(--muted);}
+.mi{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;}
+.mi:last-child{border-bottom:none;}
+.mtn{flex:1;font-weight:600;font-size:14px;color:#fff;}.mtn.r{text-align:right;}
+.msb{background:var(--navy);border:1px solid var(--border2);padding:6px 14px;border-radius:7px;font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:#fff;letter-spacing:3px;min-width:72px;text-align:center;flex-shrink:0;}
+.msb.pend{color:var(--muted);font-size:12px;letter-spacing:0;}.msb.wh{border-color:var(--green);}
+.gwd{padding:7px 18px;background:rgba(255,255,255,0.02);border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;justify-content:space-between;}
+.fd{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:10px;font-weight:700;color:#fff;margin:0 1px;}
+.fd-W{background:#00c853;}.fd-D{background:#f5a623;}.fd-L{background:#ff3d3d;}
+.gih-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;background:rgba(255,140,0,0.15);color:var(--orange);border:1px solid rgba(255,140,0,0.3);}
+.pc{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;transition:all .2s;cursor:pointer;}
+.pc:hover{border-color:var(--blue);transform:translateY(-2px);}
+.bav{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;background:var(--navy3);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--blue);border:2px solid var(--border2);overflow:hidden;}
+.bav img{width:100%;height:100%;object-fit:cover;}
+.pc h3{font-size:14px;font-weight:700;color:#fff;margin-bottom:3px;}.pc .tt{font-size:12px;color:var(--muted);margin-bottom:11px;}
+.psm{display:flex;justify-content:center;gap:14px;}
+.psmi{text-align:center;}
+.psmi-n{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--yellow);}
+.psmi-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;}
+.ri{display:flex;align-items:center;gap:11px;padding:11px 18px;border-bottom:1px solid var(--border);}
+.ri:last-child{border-bottom:none;}
+.rp{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;width:26px;text-align:center;flex-shrink:0;}
+.rp.r1{color:var(--gold);}.rp.r2{color:var(--silver);}.rp.r3{color:var(--bronze);}
+.rstat{margin-left:auto;font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--cyan);}
+.rstat-l{font-size:10px;color:var(--muted);text-align:right;}
+.aw{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:center;position:relative;overflow:hidden;}
+.aw::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.aw.mvp::before{background:var(--yellow);}.aw.sc::before{background:var(--blue);}.aw.bt::before{background:var(--green);}
+.aw-icon{font-size:28px;margin-bottom:8px;}.aw-title{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.aw-winner{font-size:15px;font-weight:700;color:#fff;}.aw-detail{font-size:12px;color:var(--muted);margin-top:3px;}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px;}
+.gi{border-radius:10px;overflow:hidden;background:var(--card2);border:1px solid var(--border);aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s;}
+.gi:hover{border-color:var(--blue);}.gi img{width:100%;height:100%;object-fit:cover;}
+.gip{text-align:center;color:var(--muted);}.gip div{font-size:24px;margin-bottom:4px;}.gip p{font-size:11px;}
+.fg{margin-bottom:13px;}
+.fl{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;}
+input[type=text],input[type=password],input[type=number],input[type=tel],input[type=date],select,textarea{width:100%;padding:9px 12px;background:var(--navy3);border:1px solid var(--border2);border-radius:8px;color:#fff;font-size:14px;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,107,255,0.12);}
+select option{background:var(--navy2);}textarea{resize:vertical;min-height:72px;}
+.btn{padding:9px 18px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;}
+.btn-p{background:var(--blue);color:#fff;}.btn-p:hover{background:var(--blue2);}
+.btn-y{background:var(--yellow);color:#000;}.btn-y:hover{background:var(--yellow2);}
+.btn-g{background:transparent;border:1px solid var(--border2);color:var(--text);}.btn-g:hover{border-color:var(--blue);color:var(--blue);}
+.btn-d{background:rgba(255,61,61,0.13);border:1px solid rgba(255,61,61,0.3);color:var(--red);}
+.btn-sm{padding:5px 11px;font-size:12px;}.btn-fw{width:100%;}
+.cb{background:linear-gradient(135deg,rgba(245,197,24,0.1),rgba(26,107,255,0.07));border:1px solid rgba(245,197,24,0.22);border-radius:16px;padding:24px;text-align:center;margin-bottom:24px;}
+.cb h2{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--yellow);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.cb .cn{font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:700;color:#fff;}
+.cb p{font-size:13px;color:var(--muted);margin-top:4px;}
+.vcf-section{background:linear-gradient(135deg,#0a1929,#091e3a);border-top:1px solid var(--border);}
+.vcf-inner{max-width:680px;margin:0 auto;padding:40px 20px;text-align:center;}
+.vcf-inner h2{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:#fff;margin-bottom:8px;}
+.vcf-inner p{font-size:14px;color:var(--muted);margin-bottom:26px;}
+.vcf-steps{display:flex;flex-direction:column;gap:9px;text-align:left;margin-bottom:26px;}
+.vcf-step{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 15px;}
+.vcf-step-num{width:24px;height:24px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.vcf-step p{font-size:13px;color:var(--text);}
+.vcf-btns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;}
+.vcf-btn{padding:11px 20px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s;font-family:'Inter',sans-serif;}
+.vcf-btn.primary{background:var(--yellow);color:#000;}.vcf-btn.primary:hover{background:var(--yellow2);}
+.vcf-btn.copy{background:var(--card2);border:1px solid var(--border2);color:var(--text);}.vcf-btn.copy:hover{border-color:var(--blue);color:var(--blue);}
+.vcf-form{display:none;background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:20px;margin-top:18px;text-align:left;}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:2000;display:none;align-items:center;justify-content:center;padding:18px;}
+.mo.open{display:flex;}
+.mdl{background:var(--card);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;}
+.mh{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.mh h3{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;color:#fff;}
+.mc{background:transparent;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:3px;}.mc:hover{color:#fff;}
+.mb2{padding:22px;}
+.ph{background:linear-gradient(135deg,var(--navy2),var(--navy3));border-radius:10px;padding:20px;display:flex;align-items:center;gap:18px;margin-bottom:16px;border:1px solid var(--border);}
+.pbav{width:80px;height:80px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--blue);border:3px solid var(--border2);overflow:hidden;flex-shrink:0;}
+.pbav img{width:100%;height:100%;object-fit:cover;}
+.pname{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;color:#fff;}
+.pteam{font-size:13px;color:var(--muted);}
+.psr{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;}
+.pst{text-align:center;}.pst-n{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--yellow);}.pst-l{font-size:10px;color:var(--muted);}
+.uz{border:2px dashed var(--border2);border-radius:10px;padding:22px;text-align:center;cursor:pointer;transition:border-color .2s;}
+.uz:hover{border-color:var(--blue);}.uz p{font-size:13px;color:var(--muted);}.uz input{display:none;}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}.empty-icon{font-size:36px;margin-bottom:10px;}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:12px 18px;font-size:14px;font-weight:500;color:#fff;z-index:9999;transform:translateY(100px);opacity:0;transition:all .3s;max-width:290px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-left:3px solid var(--green);}.toast.error{border-left:3px solid var(--red);}.toast.info{border-left:3px solid var(--blue);}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;}
+.tag-gn{background:rgba(0,200,83,0.12);color:var(--green);}.tag-yl{background:rgba(245,197,24,0.12);color:var(--yellow);}.tag-rd{background:rgba(255,61,61,0.12);color:var(--red);}
+.divider{border:none;border-top:1px solid var(--border);margin:14px 0;}
+.mb16{margin-bottom:16px;}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:600px){.contact-grid{grid-template-columns:1fr;}}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--navy2);}
+::-webkit-scrollbar-thumb{background:var(--navy3);border-radius:3px;}
+@media(max-width:480px){.ph{flex-direction:column;text-align:center;}}
+.spinner{width:34px;height:34px;border:3px solid var(--border2);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:28px auto;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading{text-align:center;padding:30px;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="showPage('home')">⚽ <span id="nav-ln">eFBL</span></div>
+    <button class="nb active" onclick="showPage('home',this)">Home</button>
+    <button class="nb" onclick="showPage('table',this)">Table</button>
+    <button class="nb" onclick="showPage('fixtures',this)">Fixtures</button>
+    <button class="nb" onclick="showPage('players',this)">Players</button>
+    <button class="nb" onclick="showPage('rankings',this)">Rankings</button>
+    <button class="nb" onclick="showPage('gallery',this)">Gallery</button>
+    <button class="nb" onclick="showPage('vcf',this)">📱 Contacts</button>
+    <button class="nb" onclick="showPage('contact',this)">Support</button>
+    <div class="nav-sp"></div>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge" id="hero-badge">⚡ Season 1 · Now Live</div>
+      <h1 id="hero-h1"><span>eFootball League</span></h1>
+      <p class="hero-sub">Compete. Dominate. Claim glory.</p>
+      <div class="hero-stats">
+        <div class="hs"><div class="hs-num" id="hs-p">—</div><div class="hs-lbl">Players</div></div>
+        <div class="hs"><div class="hs-num" id="hs-m">—</div><div class="hs-lbl">Matches</div></div>
+        <div class="hs"><div class="hs-num" id="hs-g">—</div><div class="hs-lbl">Goals</div></div>
+        <div class="hs"><div class="hs-num" id="hs-gw">1</div><div class="hs-lbl">Gameweek</div></div>
+      </div>
+    </div>
+    <div class="cdb">
+      <div>
+        <div class="cd-lbl">⏱ Next matchday in</div>
+        <div class="cd-units">
+          <div class="cdu"><div class="cdu-n" id="cd-d">00</div><div class="cdu-l">Days</div></div>
+          <div class="cdu"><div class="cdu-n" id="cd-h">00</div><div class="cdu-l">Hrs</div></div>
+          <div class="cdu"><div class="cdu-n" id="cd-m">00</div><div class="cdu-l">Min</div></div>
+          <div class="cdu"><div class="cdu-n" id="cd-s">00</div><div class="cdu-l">Sec</div></div>
+        </div>
+      </div>
+      <div class="nmi"><p>Next up</p><strong id="next-match-txt">Loading...</strong></div>
+    </div>
+  </div>
+  <div class="sec" id="champs-sec" style="display:none;padding-bottom:0;"><div class="cb" id="champs-banner"></div></div>
+  <div class="sec">
+    <div class="g2">
+      <div>
+        <div class="sec-head"><div class="sec-title">📰 Latest <span>News</span></div></div>
+        <div style="display:flex;flex-direction:column;gap:10px;" id="news-list"><div class="loading"><div class="spinner"></div></div></div>
+      </div>
+      <div>
+        <div class="sec-head"><div class="sec-title">📅 Upcoming <span>Matches</span></div></div>
+        <div class="card" id="home-upcoming"><div class="loading"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sec" style="padding-top:0;">
+    <div class="sec-head"><div class="sec-title">🏅 <span>Awards</span></div></div>
+    <div class="g3">
+      <div class="aw mvp"><div class="aw-icon">👑</div><div class="aw-title">MVP</div><div class="aw-winner" id="aw-mvp">TBD</div><div class="aw-detail">Most valuable</div></div>
+      <div class="aw sc"><div class="aw-icon">⚽</div><div class="aw-title">Top Scorer</div><div class="aw-winner" id="aw-sc">TBD</div><div class="aw-detail">Most goals</div></div>
+      <div class="aw bt"><div class="aw-icon">🛡️</div><div class="aw-title">Best Record</div><div class="aw-winner" id="aw-bt">TBD</div><div class="aw-detail">Best win rate</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="page" id="page-table">
+  <div class="sec">
+    <div class="sec-head"><div class="sec-title">🏆 League <span>Table</span></div><div class="sec-badge" id="tbl-badge">Loading...</div></div>
+    <div class="card"><div style="overflow-x:auto;"><table><thead><tr>
+      <th class="c">#</th><th>Player</th><th class="c">P</th><th class="c">W</th><th class="c">D</th><th class="c">L</th><th class="c">GF</th><th class="c">GA</th><th class="c">GD</th><th class="c">GIH</th><th class="c">Form</th><th class="c">Pts</th>
+    </tr></thead><tbody id="tbl-body"><tr><td colspan="12"><div class="loading"><div class="spinner"></div></div></td></tr></tbody></table></div></div>
+    <div style="margin-top:9px;font-size:11px;color:var(--muted);">🟡 Top 3 highlighted &nbsp;·&nbsp; <span style="color:var(--orange);">GIH = Games in Hand</span></div>
+  </div>
+</div>
+
+<!-- FIXTURES -->
+<div class="page" id="page-fixtures">
+  <div class="sec">
+    <div class="sec-head"><div class="sec-title">📅 Fixtures & <span>Results</span></div></div>
+    <div style="display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap;">
+      <button class="btn btn-p btn-sm" onclick="filterFix('all',this)">All</button>
+      <button class="btn btn-g btn-sm" onclick="filterFix('pending',this)">Upcoming</button>
+      <button class="btn btn-g btn-sm" onclick="filterFix('played',this)">Results</button>
+    </div>
+    <div id="fix-container"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+</div>
+
+<!-- PLAYERS -->
+<div class="page" id="page-players">
+  <div class="sec">
+    <div class="sec-head"><div class="sec-title">👤 <span>Players</span></div></div>
+    <div class="card mb16">
+      <div class="ch"><div class="ch-accent"></div><div class="ch-title">Join the League</div></div>
+      <div style="padding:18px;">
+        <div class="g2">
+          <div class="fg"><label class="fl">Your name</label><input type="text" id="reg-name" placeholder="Full name"/></div>
+          <div class="fg"><label class="fl">Team name (optional)</label><input type="text" id="reg-team" placeholder="e.g. Thunder FC"/></div>
+        </div>
+        <div class="fg"><label class="fl">Phone (optional)</label><input type="tel" id="reg-phone" placeholder="+254..."/></div>
+        <div class="fg">
+          <label class="fl">Profile photo (optional)</label>
+          <div class="uz" onclick="document.getElementById('reg-photo').click()">
+            <input type="file" id="reg-photo" accept="image/*" onchange="previewPhoto(this)"/>
+            <div id="reg-prev" style="display:none;"><img id="reg-prev-img" style="width:56px;height:56px;border-radius:50%;object-fit:cover;"/></div>
+            <div id="reg-ph-txt"><p>📷 Tap to upload photo</p></div>
+          </div>
+        </div>
+        <button class="btn btn-y" id="reg-btn" onclick="registerPlayer()">Register & Join ⚽</button>
+      </div>
+    </div>
+    <div style="position:relative;margin-bottom:16px;"><span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;">🔍</span><input type="text" placeholder="Search players..." id="player-search" oninput="renderPlayers()" style="padding-left:34px;"/></div>
+    <div class="g4" id="players-grid"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+</div>
+
+<!-- PLAYER MODAL -->
+<div class="mo" id="player-modal">
+  <div class="mdl" style="max-width:520px;">
+    <div class="mh"><h3 id="pm-name">Profile</h3><button class="mc" onclick="closeMo('player-modal')">✕</button></div>
+    <div class="mb2">
+      <div class="ph">
+        <div class="pbav" id="pm-av"></div>
+        <div><div class="pname" id="pm-fullname"></div><div class="pteam" id="pm-team"></div><div class="psr" id="pm-stats"></div></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:9px;">Recent Matches</div>
+      <div id="pm-matches"></div>
+      <div style="margin-top:13px;"><div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:7px;">Form</div><div id="pm-form"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RANKINGS -->
+<div class="page" id="page-rankings">
+  <div class="sec">
+    <div class="sec-head"><div class="sec-title">📊 Player <span>Rankings</span></div></div>
+    <div class="g2 mb16">
+      <div><div class="sec-head" style="margin-bottom:11px;"><div class="sec-title" style="font-size:16px;">⚽ Top <span>Scorers</span></div></div><div class="card" id="top-scorers"><div class="loading"><div class="spinner"></div></div></div></div>
+      <div><div class="sec-head" style="margin-bottom:11px;"><div class="sec-title" style="font-size:16px;">🏆 Win <span>Leaders</span></div></div><div class="card" id="win-leaders"><div class="loading"><div class="spinner"></div></div></div></div>
+    </div>
+    <div class="sec-head"><div class="sec-title">⭐ Best <span>Overall</span></div></div>
+    <div class="card" id="best-overall"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<div class="page" id="page-gallery">
+  <div class="sec">
+    <div class="sec-head"><div class="sec-title">📸 <span>Gallery</span></div></div>
+    <div class="gg" id="gal-grid"><div class="gi gip"><div>📷</div><p>Loading...</p></div></div>
+  </div>
+</div>
+
+<div class="mo" id="lightbox">
+  <div style="max-width:760px;width:100%;position:relative;">
+    <button class="mc" style="position:absolute;top:-32px;right:0;color:#fff;font-size:22px;" onclick="closeMo('lightbox')">✕</button>
+    <img id="lb-img" style="width:100%;border-radius:12px;"/>
+  </div>
+</div>
+
+<!-- VCF PAGE -->
+<div class="page" id="page-vcf">
+  <div class="vcf-section">
+    <div class="vcf-inner">
+      <div style="font-size:48px;margin-bottom:14px;">📱</div>
+      <h2>Group Contact Sharing</h2>
+      <p>Save the admin's contact and share your number with the group — all in one place.</p>
+      <div class="vcf-steps">
+        <div class="vcf-step"><div class="vcf-step-num">1</div><p>Tap <strong>Save Admin Contact</strong>. A .vcf file downloads — open it and tap <em>Save to Contacts</em>.</p></div>
+        <div class="vcf-step"><div class="vcf-step-num">2</div><p>Fill in your name and phone number and submit. You'll be added to the group list.</p></div>
+        <div class="vcf-step"><div class="vcf-step-num">3</div><p>The admin compiles all contacts and shares the full list with the group automatically.</p></div>
+      </div>
+      <div class="vcf-btns">
+        <button class="vcf-btn primary" onclick="startVcfDownload()">💾 Save Admin Contact</button>
+        <button class="vcf-btn copy" onclick="copyAdminNumber()">📋 Copy Number</button>
+        <button class="vcf-btn copy" onclick="toggleVcfForm()">📝 Add My Number</button>
+      </div>
+      <div id="vcf-cd-bar" style="display:none;margin-top:18px;background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:14px 18px;text-align:center;">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px;">Downloading in</div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;color:var(--cyan);" id="vcf-secs">10</div>
+        <div style="font-size:12px;color:var(--muted);">seconds</div>
+      </div>
+      <div class="vcf-form" id="vcf-form">
+        <div class="fg"><label class="fl">Your name</label><input type="text" id="vcf-name" placeholder="Full name"/></div>
+        <div class="fg"><label class="fl">Phone number</label><input type="tel" id="vcf-phone" placeholder="+254..."/></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:13px;"><input type="checkbox" id="vcf-consent" style="width:auto;"/><label for="vcf-consent" style="font-size:13px;color:var(--muted);">I consent to my number being shared with the group</label></div>
+        <button class="btn btn-y btn-fw" onclick="submitVcf()">Submit My Number</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT/SUPPORT -->
+<div class="page" id="page-contact">
+  <div class="sec">
+    <div class="sec-head"><div class="sec-title">📬 Contact & <span>Support</span></div></div>
+    <div class="contact-grid">
+      <div class="card" style="padding:22px;">
+        <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:13px;">Send a message</div>
+        <div class="fg"><label class="fl">Name</label><input type="text" id="c-name" placeholder="Your name"/></div>
+        <div class="fg"><label class="fl">Message</label><textarea id="c-msg" placeholder="Question or issue..."></textarea></div>
+        <button class="btn btn-p" onclick="sendContact()">Send Message</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:13px;">
+        <div class="card" style="padding:17px;">
+          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:11px;">League Info</div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div><div style="font-size:11px;color:var(--muted);">League</div><div style="font-size:14px;color:#fff;font-weight:500;" id="ci-ln">—</div></div>
+            <div class="divider"></div>
+            <div><div style="font-size:11px;color:var(--muted);">Players</div><div style="font-size:14px;color:#fff;font-weight:500;" id="ci-p">0</div></div>
+            <div class="divider"></div>
+            <div><div style="font-size:11px;color:var(--muted);">Gameweek</div><div style="font-size:14px;color:#fff;font-weight:500;" id="ci-gw">GW 1</div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:17px;">
+          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:9px;">Quick links</div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <button class="btn btn-g btn-fw" onclick="showPage('table')">View League Table</button>
+            <button class="btn btn-g btn-fw" onclick="showPage('fixtures')">View Fixtures</button>
+            <button class="btn btn-g btn-fw" onclick="showPage('players')">Register as Player</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API='/api';
+let fixFilter='all';
+let P=[],F=[],R=[],S={};
+
+async function get(path){const r=await fetch(API+path);if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Error');return r.json();}
+async function post(path,body,isForm=false){
+  const opts={method:'POST'};
+  if(isForm){opts.body=body;}else{opts.headers={'Content-Type':'application/json'};opts.body=JSON.stringify(body);}
+  const r=await fetch(API+path,opts);if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Error');return r.json();
+}
+
+function toast(msg,type='info'){const el=document.getElementById('toast');el.textContent=msg;el.className='toast '+type+' show';clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),3200);}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='gallery')loadGallery();window.scrollTo(0,0);}
+function openMo(id){document.getElementById(id).classList.add('open');}
+function closeMo(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+function ini(name){return name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);}
+function avH(p){return p&&p.avatar?`<img src="${p.avatar}"/>`:ini(p&&p.name?p.name:p||'?');}
+
+function calcSt(players,results,fixtures){
+  const t={};
+  players.forEach(p=>{t[p.name]={name:p.name,team:p.team||'',avatar:p.avatar||'',p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]};});
+  results.forEach(r=>{
+    if(!t[r.home]||!t[r.away])return;
+    const h=t[r.home],a=t[r.away];
+    h.p++;a.p++;h.gf+=r.homeGoals;h.ga+=r.awayGoals;a.gf+=r.awayGoals;a.ga+=r.homeGoals;
+    if(r.homeGoals>r.awayGoals){h.w++;h.pts+=3;h.form.push('W');a.l++;a.form.push('L');}
+    else if(r.homeGoals<r.awayGoals){a.w++;a.pts+=3;a.form.push('W');h.l++;h.form.push('L');}
+    else{h.d++;a.d++;h.pts++;a.pts++;h.form.push('D');a.form.push('D');}
+  });
+  const pend={};
+  (fixtures||[]).filter(f=>!f.played).forEach(f=>{pend[f.home]=(pend[f.home]||0)+1;pend[f.away]=(pend[f.away]||0)+1;});
+  const rows=Object.values(t).sort((a,b)=>{if(b.pts!==a.pts)return b.pts-a.pts;const ga=a.gf-a.ga,gb=b.gf-b.ga;if(gb!==ga)return gb-ga;return b.gf-a.gf;});
+  rows.forEach(r=>{r.gih=pend[r.name]||0;});
+  const gws=results.map(r=>parseInt((r.gw||'GW1').replace(/\D/g,''))||1);
+  rows.maxGW=gws.length?Math.max(...gws):1;
+  return rows;
+}
+
+async function loadAll(){
+  try{
+    [S,P,F,R]=await Promise.all([get('/settings'),get('/players'),get('/fixtures'),get('/results')]);
+    applySettings();renderHome();renderTable();renderFixPage();renderPlayers();renderRankings();loadNews();
+  }catch(e){toast('Failed to load data','error');}
+}
+
+function applySettings(){
+  const ln=S.leagueName||'eFootball League';
+  const short=ln.length>18?ln.split(' ').slice(0,2).join(' ')+'…':ln;
+  document.getElementById('nav-ln').textContent=short;
+  document.getElementById('hero-h1').innerHTML='<span>'+ln+'</span>';
+  document.title=ln;
+  const ci=document.getElementById('ci-ln');if(ci)ci.textContent=ln;
+  const hb=document.getElementById('hero-badge');if(hb)hb.textContent='⚡ '+(S.season||'Season 1')+' · Now Live';
+  if(S.champions){document.getElementById('champs-sec').style.display='block';document.getElementById('champs-banner').innerHTML=`<h2>🏆 League Champions</h2><div class="cn">${S.champions}</div><p>${S.season||'Season 1'}</p>`;}
+  const amvp=document.getElementById('aw-mvp');if(amvp&&S.mvp)amvp.textContent=S.mvp;
+}
+
+async function loadNews(){
+  try{
+    const news=await get('/news');
+    const el=document.getElementById('news-list');if(!el)return;
+    const def=[{tag:'Announcement',tagClass:'blue',title:'Season is open!',body:'Register your name and join the competition.',date:'Admin'},{tag:'Rules',tagClass:'yellow',title:'How it works',body:'Register → Admin generates fixtures → Play → Admin confirms → Standings auto-update.',date:'Admin'}];
+    const all=[...news,...def].slice(0,4);
+    el.innerHTML=all.map(n=>`<div class="nc"><div class="ntag ${n.tagClass||'blue'}">${n.tag}</div><h3>${n.title}</h3><p>${n.body}</p><div class="nc-date">${n.date||new Date(n.postedAt||Date.now()).toLocaleDateString()}</div></div>`).join('');
+  }catch(e){}
+}
+
+async function loadGallery(){
+  try{const g=await get('/gallery');renderGallery(g);}catch(e){}
+}
+
+function renderGallery(gallery){
+  const g=document.getElementById('gal-grid');if(!g)return;
+  if(!gallery||!gallery.length){g.innerHTML=`<div class="gi gip"><div>📷</div><p>No photos yet</p></div>`;return;}
+  g.innerHTML=gallery.map(x=>`<div class="gi" onclick="document.getElementById('lb-img').src='${x.url}';openMo('lightbox')"><img src="${x.url}" loading="lazy"/></div>`).join('');
+}
+
+function renderHome(){
+  const st=calcSt(P,R,F);
+  const goals=R.reduce((a,r)=>a+r.homeGoals+r.awayGoals,0);
+  document.getElementById('hs-p').textContent=P.length;
+  document.getElementById('hs-m').textContent=R.length;
+  document.getElementById('hs-g').textContent=goals;
+  document.getElementById('hs-gw').textContent=st.maxGW||1;
+  const cip=document.getElementById('ci-p');if(cip)cip.textContent=P.length;
+  const cigw=document.getElementById('ci-gw');if(cigw)cigw.textContent='GW '+(st.maxGW||1);
+  const up=F.filter(f=>!f.played).slice(0,5);
+  const uel=document.getElementById('home-upcoming');
+  if(uel)uel.innerHTML=up.length?up.map(m=>`<div class="mi"><span class="mtn">${m.home}</span><span class="msb pend">${m.date||'TBD'}</span><span class="mtn r">${m.away}</span></div>`).join(''):`<div class="empty"><div class="empty-icon">📅</div><p>No upcoming fixtures</p></div>`;
+  const ts=[...st].sort((a,b)=>b.gf-a.gf)[0];
+  const bt=[...st].sort((a,b)=>(b.p?b.w/b.p:0)-(a.p?a.w/a.p:0))[0];
+  const awsc=document.getElementById('aw-sc');if(awsc)awsc.textContent=ts?ts.name+' ('+ts.gf+'g)':'TBD';
+  const awbt=document.getElementById('aw-bt');if(awbt)awbt.textContent=bt?bt.name+' ('+(bt.p?Math.round(bt.w/bt.p*100):0)+'%)':'TBD';
+  const nf=F.find(f=>!f.played);
+  const nm=document.getElementById('next-match-txt');
+  if(nm)nm.textContent=nf?nf.home+' vs '+nf.away+(nf.date?' · '+nf.date:''):'No fixtures yet';
+}
+
+function renderTable(){
+  const rows=calcSt(P,R,F);
+  const body=document.getElementById('tbl-body');if(!body)return;
+  const badge=document.getElementById('tbl-badge');if(badge)badge.textContent='GW '+(rows.maxGW||1);
+  if(!rows.length){body.innerHTML=`<tr><td colspan="12"><div class="empty"><div class="empty-icon">🏆</div><p>No players yet</p></div></td></tr>`;return;}
+  body.innerHTML=rows.map((r,i)=>{
+    const pos=i+1;const pc=pos===1?'pos gold':pos===2?'pos silver':pos===3?'pos bronze':'pos';
+    const gd=r.gf-r.ga;const form=r.form.slice(-5).map(f=>`<span class="fd fd-${f}">${f}</span>`).join('');
+    return `<tr style="${pos<=3?'background:rgba(245,197,24,0.02);':''}">
+      <td class="c"><span class="${pc}">${pos}</span></td>
+      <td><div class="pr"><div class="av">${r.avatar?`<img src="${r.avatar}"/>`:ini(r.name)}</div><div><div class="pn">${r.name}</div><div class="pt">${r.team||'—'}</div></div></div></td>
+      <td class="c">${r.p}</td><td class="c" style="color:var(--green);">${r.w}</td><td class="c">${r.d}</td><td class="c" style="color:var(--red);">${r.l}</td>
+      <td class="c">${r.gf}</td><td class="c">${r.ga}</td><td class="c">${gd>0?'+':''}${gd}</td>
+      <td class="c">${r.gih?`<span class="gih-badge">${r.gih}</span>`:'—'}</td>
+      <td class="c">${form||'<span style="color:var(--muted);">—</span>'}</td>
+      <td class="c"><span class="pts-big">${r.pts}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterFix(f,btn){fixFilter=f;document.querySelectorAll('#page-fixtures .btn').forEach(b=>b.className='btn btn-g btn-sm');if(btn)btn.className='btn btn-p btn-sm';renderFixPage();}
+function renderFixPage(){
+  const c=document.getElementById('fix-container');if(!c)return;
+  let items=F;
+  if(fixFilter==='pending')items=items.filter(f=>!f.played);
+  if(fixFilter==='played')items=items.filter(f=>f.played);
+  if(!items.length){c.innerHTML=`<div class="empty"><div class="empty-icon">📅</div><p>No fixtures${fixFilter!=='all'?' here':' yet'}.</p></div>`;return;}
+  const byGW={};items.forEach(f=>{const g=f.gw||'TBD';if(!byGW[g])byGW[g]=[];byGW[g].push(f);});
+  c.innerHTML=Object.entries(byGW).map(([gw,ms])=>`
+    <div class="card mb16">
+      <div class="gwd"><span>${gw}</span><span>${ms.filter(m=>m.played).length}/${ms.length} played</span></div>
+      ${ms.map(m=>{
+        const res=R.find(r=>(r.home===m.home&&r.away===m.away)||(r.home===m.away&&r.away===m.home));
+        const hw=res&&res.homeGoals>res.awayGoals;const aw=res&&res.awayGoals>res.homeGoals;
+        const sc=m.played&&res?`<div class="msb ${hw?'wh':''}">${res.home===m.home?res.homeGoals:res.awayGoals}–${res.home===m.home?res.awayGoals:res.homeGoals}</div>`:`<div class="msb pend">${m.date||'TBD'}</div>`;
+        return `<div class="mi"><span class="mtn" style="${hw?'color:var(--yellow);':aw?'opacity:0.6;':''}">${m.home}</span>${sc}<span class="mtn r" style="${aw?'color:var(--yellow);':hw?'opacity:0.6;':''}">${m.away}</span>${m.played?'<span class="tag tag-gn" style="flex-shrink:0;">✓</span>':'<span style="font-size:11px;color:var(--muted);flex-shrink:0;">Pending</span>'}</div>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+async function registerPlayer(){
+  const name=document.getElementById('reg-name').value.trim();
+  const team=document.getElementById('reg-team').value.trim();
+  const phone=document.getElementById('reg-phone').value.trim();
+  if(!name){toast('Enter your name','error');return;}
+  const btn=document.getElementById('reg-btn');btn.textContent='Registering...';btn.disabled=true;
+  try{
+    const fd=new FormData();fd.append('name',name);fd.append('team',team);fd.append('phone',phone);
+    const photoFile=document.getElementById('reg-photo').files[0];if(photoFile)fd.append('avatar',photoFile);
+    const r=await fetch(API+'/players',{method:'POST',body:fd});
+    if(!r.ok)throw new Error((await r.json()).error||'Failed');
+    toast(name+' joined! ⚽','success');
+    document.getElementById('reg-name').value='';document.getElementById('reg-team').value='';document.getElementById('reg-phone').value='';
+    document.getElementById('reg-prev-img').src='';document.getElementById('reg-prev').style.display='none';document.getElementById('reg-ph-txt').style.display='block';
+    await loadAll();
+  }catch(e){toast(e.message,'error');}
+  btn.textContent='Register & Join ⚽';btn.disabled=false;
+}
+
+function previewPhoto(input){const file=input.files[0];if(!file)return;const r=new FileReader();r.onload=e=>{document.getElementById('reg-prev-img').src=e.target.result;document.getElementById('reg-prev').style.display='block';document.getElementById('reg-ph-txt').style.display='none';};r.readAsDataURL(file);}
+
+function renderPlayers(){
+  const grid=document.getElementById('players-grid');if(!grid)return;
+  const q=(document.getElementById('player-search')||{}).value||'';
+  const fl=P.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())||(p.team||'').toLowerCase().includes(q.toLowerCase()));
+  const st=calcSt(P,R,F);
+  if(!fl.length){grid.innerHTML=`<div style="grid-column:1/-1;"><div class="empty"><div class="empty-icon">👤</div><p>${q?'No players found':'Be the first to register!'}</p></div></div>`;return;}
+  grid.innerHTML=fl.map(p=>{
+    const s=st.find(x=>x.name===p.name)||{pts:0,w:0,gf:0};
+    return `<div class="pc" onclick="openPM('${p._id}')">
+      <div class="bav">${p.avatar?`<img src="${p.avatar}"/>`:ini(p.name)}</div>
+      <h3>${p.name}</h3><div class="tt">${p.team||'Free Agent'}</div>
+      <div class="psm">
+        <div class="psmi"><div class="psmi-n">${s.pts}</div><div class="psmi-l">Pts</div></div>
+        <div class="psmi"><div class="psmi-n">${s.w}</div><div class="psmi-l">W</div></div>
+        <div class="psmi"><div class="psmi-n">${s.gf}</div><div class="psmi-l">GF</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openPM(id){
+  const p=P.find(x=>x._id===id);if(!p)return;
+  const st=calcSt(P,R,F);const s=st.find(x=>x.name===p.name)||{pts:0,w:0,d:0,l:0,gf:0,ga:0,form:[]};
+  document.getElementById('pm-name').textContent=p.name;
+  document.getElementById('pm-fullname').textContent=p.name;
+  document.getElementById('pm-team').textContent=p.team||'Free Agent';
+  document.getElementById('pm-av').innerHTML=p.avatar?`<img src="${p.avatar}"/>`:ini(p.name);
+  document.getElementById('pm-stats').innerHTML=`<div class="pst"><div class="pst-n">${s.pts}</div><div class="pst-l">Pts</div></div><div class="pst"><div class="pst-n">${s.w}</div><div class="pst-l">W</div></div><div class="pst"><div class="pst-n">${s.d}</div><div class="pst-l">D</div></div><div class="pst"><div class="pst-n">${s.l}</div><div class="pst-l">L</div></div><div class="pst"><div class="pst-n">${s.gf}</div><div class="pst-l">GF</div></div>`;
+  const myR=R.filter(r=>r.home===p.name||r.away===p.name).slice(-5).reverse();
+  document.getElementById('pm-matches').innerHTML=myR.length?myR.map(r=>{const iH=r.home===p.name;const opp=iH?r.away:r.home;const mg=iH?r.homeGoals:r.awayGoals;const og=iH?r.awayGoals:r.homeGoals;const res=mg>og?'W':mg<og?'L':'D';return `<div class="mi" style="padding:8px 0;border-bottom:1px solid var(--border);"><span class="mtn">${p.name}</span><span class="msb" style="font-size:14px;padding:5px 10px;">${mg}–${og}</span><span class="mtn r">${opp}</span><span class="fd fd-${res}">${res}</span></div>`;}).join(''):'<span style="color:var(--muted);font-size:13px;">No results yet</span>';
+  document.getElementById('pm-form').innerHTML=s.form.slice(-10).map(f=>`<span class="fd fd-${f}">${f}</span>`).join('')||'<span style="color:var(--muted);font-size:13px;">No matches</span>';
+  openMo('player-modal');
+}
+
+function renderRankings(){
+  const st=calcSt(P,R,F);
+  const rList=(id,rows,key,lbl)=>{
+    const el=document.getElementById(id);if(!el)return;
+    if(!rows.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📊</div><p>No data</p></div>`;return;}
+    el.innerHTML=rows.slice(0,10).map((r,i)=>{const pos=i+1;const pc=pos===1?'rp r1':pos===2?'rp r2':pos===3?'rp r3':'rp';return `<div class="ri"><div class="${pc}">${pos}</div><div class="av">${r.avatar?`<img src="${r.avatar}"/>`:ini(r.name)}</div><div><div class="pn">${r.name}</div><div class="pt">${r.team||'—'}</div></div><div><div class="rstat">${r[key]}</div><div class="rstat-l">${lbl}</div></div></div>`;}).join('');
+  };
+  rList('top-scorers',[...st].sort((a,b)=>b.gf-a.gf),'gf','Goals');
+  rList('win-leaders',[...st].sort((a,b)=>b.w-a.w),'w','Wins');
+  const bo=document.getElementById('best-overall');if(!bo)return;
+  if(!st.length){bo.innerHTML=`<div class="empty"><div class="empty-icon">⭐</div><p>No data</p></div>`;return;}
+  bo.innerHTML=`<div style="overflow-x:auto;"><table><thead><tr><th class="c">#</th><th>Player</th><th class="c">Pts</th><th class="c">W</th><th class="c">D</th><th class="c">L</th><th class="c">GF</th><th class="c">Win%</th></tr></thead><tbody>${st.map((r,i)=>{const wp=r.p?Math.round(r.w/r.p*100):0;const pc=i===0?'pos gold':i===1?'pos silver':i===2?'pos bronze':'pos';return `<tr><td class="c"><span class="${pc}">${i+1}</span></td><td><div class="pr"><div class="av">${r.avatar?`<img src="${r.avatar}"/>`:ini(r.name)}</div><div class="pn">${r.name}</div></div></td><td class="c"><span class="pts-big">${r.pts}</span></td><td class="c" style="color:var(--green);">${r.w}</td><td class="c">${r.d}</td><td class="c" style="color:var(--red);">${r.l}</td><td class="c">${r.gf}</td><td class="c"><span class="tag ${wp>=60?'tag-gn':wp>=40?'tag-yl':'tag-rd'}">${wp}%</span></td></tr>`;}).join('')}</tbody></table></div>`;
+}
+
+// VCF
+const ADMIN_PHONE='+254700000000';
+let vcfTimer=null;
+function startVcfDownload(){
+  const bar=document.getElementById('vcf-cd-bar');bar.style.display='block';
+  let n=10;document.getElementById('vcf-secs').textContent=n;
+  clearInterval(vcfTimer);
+  vcfTimer=setInterval(()=>{n--;document.getElementById('vcf-secs').textContent=n;if(n<=0){clearInterval(vcfTimer);bar.style.display='none';downloadVcf();}},1000);
+}
+function downloadVcf(){
+  const vcf=`BEGIN:VCARD\nVERSION:3.0\nFN:Admin – eFootball League\nTEL:${ADMIN_PHONE}\nEND:VCARD`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([vcf],{type:'text/vcard'}));a.download='admin-contact.vcf';a.click();
+}
+function copyAdminNumber(){navigator.clipboard.writeText(ADMIN_PHONE).then(()=>toast('Number copied!','success')).catch(()=>toast('Copy failed','error'));}
+function toggleVcfForm(){const f=document.getElementById('vcf-form');f.style.display=f.style.display==='none'?'block':'none';}
+async function submitVcf(){
+  const name=document.getElementById('vcf-name').value.trim();
+  const phone=document.getElementById('vcf-phone').value.trim();
+  if(!name||!phone){toast('Enter name and phone','error');return;}
+  if(!document.getElementById('vcf-consent').checked){toast('Tick the consent box','error');return;}
+  try{await post('/vcf/submit',{name,phone});toast('Submitted! ✅','success');document.getElementById('vcf-name').value='';document.getElementById('vcf-phone').value='';document.getElementById('vcf-consent').checked=false;document.getElementById('vcf-form').style.display='none';}
+  catch(e){toast(e.message,'error');}
+}
+
+async function sendContact(){
+  const name=document.getElementById('c-name').value.trim();const message=document.getElementById('c-msg').value.trim();
+  if(!name||!message){toast('Fill in all fields','error');return;}
+  try{await post('/contact',{name,message});toast('Message sent!','success');document.getElementById('c-name').value='';document.getElementById('c-msg').value='';}
+  catch(e){toast(e.message,'error');}
+}
+
+function startCountdown(){
+  function tick(){
+    const nf=F.find(f=>!f.played);
+    let target=new Date();target.setDate(target.getDate()+3);target.setHours(20,0,0,0);
+    const diff=target-new Date();if(diff<0)return;
+    const f2=n=>String(n).padStart(2,'0');
+    const vals=[Math.floor(diff/86400000),Math.floor((diff%86400000)/3600000),Math.floor((diff%3600000)/60000),Math.floor((diff%60000)/1000)];
+    ['cd-d','cd-h','cd-m','cd-s'].forEach((id,i)=>{const e=document.getElementById(id);if(e)e.textContent=f2(vals[i]);});
+  }
+  tick();setInterval(tick,1000);
+}
+
+loadAll();startCountdown();
+</script>
+</body>
+</html>

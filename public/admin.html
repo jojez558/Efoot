@@ -1,0 +1,1388 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Admin — eFootball League</title>
+    <meta name="robots" content="noindex,nofollow" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #050d1a;
+        --navy2: #091425;
+        --navy3: #0d1f36;
+        --card: #0e1e35;
+        --card2: #112340;
+        --blue: #1a6bff;
+        --blue2: #0d4fd4;
+        --yellow: #f5c518;
+        --text: #c8d8f0;
+        --muted: #5a7a9a;
+        --border: rgba(255, 255, 255, 0.07);
+        --border2: rgba(255, 255, 255, 0.13);
+        --green: #00c853;
+        --red: #ff3d3d;
+        --orange: #ff8c00;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: var(--navy);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      .login-screen {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+      .login-card {
+        background: var(--card);
+        border: 1px solid var(--border2);
+        border-radius: 16px;
+        padding: 38px;
+        max-width: 380px;
+        width: 100%;
+        text-align: center;
+      }
+      .login-card h1 {
+        font-family: "Rajdhani", sans-serif;
+        font-size: 26px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 7px;
+      }
+      .login-card p {
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 24px;
+      }
+      .main {
+        display: none;
+        grid-template-columns: 200px 1fr;
+        min-height: 100vh;
+      }
+      .sidebar {
+        background: var(--navy2);
+        border-right: 1px solid var(--border);
+        padding: 0;
+      }
+      .sidebar-logo {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+        font-family: "Rajdhani", sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--yellow);
+      }
+      .ani {
+        padding: 11px 18px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border-left: 3px solid transparent;
+      }
+      .ani:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .ani.active {
+        color: var(--yellow);
+        border-left-color: var(--yellow);
+        background: rgba(245, 197, 24, 0.05);
+      }
+      .ani.danger {
+        color: var(--red);
+      }
+      .content {
+        padding: 28px;
+        overflow-y: auto;
+        background: var(--navy);
+      }
+      .asec {
+        display: none;
+      }
+      .asec.active {
+        display: block;
+      }
+      .asec-title {
+        font-family: "Rajdhani", sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 20px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .g2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .g4 {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 12px;
+      }
+      @media (max-width: 680px) {
+        .main {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          border-right: none;
+          border-bottom: 1px solid var(--border);
+          display: flex;
+          overflow-x: auto;
+        }
+        .ani {
+          border-left: none;
+          border-bottom: 3px solid transparent;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+        .ani.active {
+          border-bottom-color: var(--yellow);
+          border-left-color: transparent;
+        }
+        .sidebar-logo {
+          display: none;
+        }
+        .g2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      input[type="text"],
+      input[type="password"],
+      input[type="number"],
+      input[type="date"],
+      select,
+      textarea {
+        width: 100%;
+        padding: 9px 12px;
+        background: var(--navy3);
+        border: 1px solid var(--border2);
+        border-radius: 8px;
+        color: #fff;
+        font-size: 14px;
+        font-family: "Inter", sans-serif;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--blue);
+      }
+      select option {
+        background: var(--navy2);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 70px;
+      }
+      .fg {
+        margin-bottom: 13px;
+      }
+      .fl {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .btn {
+        padding: 9px 17px;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: "Inter", sans-serif;
+      }
+      .btn-p {
+        background: var(--blue);
+        color: #fff;
+      }
+      .btn-p:hover {
+        background: var(--blue2);
+      }
+      .btn-y {
+        background: var(--yellow);
+        color: #000;
+      }
+      .btn-d {
+        background: rgba(255, 61, 61, 0.13);
+        border: 1px solid rgba(255, 61, 61, 0.3);
+        color: var(--red);
+      }
+      .btn-g {
+        background: transparent;
+        border: 1px solid var(--border2);
+        color: var(--text);
+      }
+      .btn-sm {
+        padding: 5px 10px;
+        font-size: 12px;
+      }
+      .btn-fw {
+        width: 100%;
+      }
+      .mi {
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .mi:last-child {
+        border-bottom: none;
+      }
+      .mtn {
+        flex: 1;
+        font-weight: 600;
+        font-size: 14px;
+        color: #fff;
+      }
+      .mtn.r {
+        text-align: right;
+      }
+      .msb {
+        background: var(--navy);
+        border: 1px solid var(--border2);
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-family: "Rajdhani", sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: 2px;
+        min-width: 66px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+      .msb.pend {
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0;
+      }
+      .gwd {
+        padding: 7px 18px;
+        background: rgba(255, 255, 255, 0.02);
+        border-bottom: 1px solid var(--border);
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .tick-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        border: 1px solid var(--border2);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        flex-shrink: 0;
+      }
+      .tick-btn.ticked {
+        background: rgba(0, 200, 83, 0.15);
+        border-color: var(--green);
+        color: var(--green);
+      }
+      .av {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--navy3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--blue);
+        flex-shrink: 0;
+        overflow: hidden;
+        border: 1.5px solid var(--border2);
+      }
+      .av img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .pr {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .pn {
+        font-weight: 600;
+        color: #fff;
+        font-size: 14px;
+      }
+      .pt {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        padding: 9px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 10px 10px;
+        font-size: 14px;
+        color: var(--text);
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      .stat-card {
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px;
+        text-align: center;
+      }
+      .stat-n {
+        font-family: "Rajdhani", sans-serif;
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--yellow);
+      }
+      .stat-l {
+        font-size: 11px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .empty {
+        text-align: center;
+        padding: 36px 20px;
+        color: var(--muted);
+      }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: var(--card2);
+        border: 1px solid var(--border2);
+        border-radius: 10px;
+        padding: 12px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #fff;
+        z-index: 9999;
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.3s;
+        max-width: 280px;
+      }
+      .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      .toast.success {
+        border-left: 3px solid var(--green);
+      }
+      .toast.error {
+        border-left: 3px solid var(--red);
+      }
+      .toast.info {
+        border-left: 3px solid var(--blue);
+      }
+      .divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 16px 0;
+      }
+      .mb16 {
+        margin-bottom: 16px;
+      }
+      .tag-gn {
+        background: rgba(0, 200, 83, 0.12);
+        color: var(--green);
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 4px;
+      }
+      .gg {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 9px;
+      }
+      .gi {
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--card2);
+        border: 1px solid var(--border);
+        aspect-ratio: 16/10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+      .gi img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .spinner {
+        width: 32px;
+        height: 32px;
+        border: 3px solid var(--border2);
+        border-top-color: var(--blue);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: 24px auto;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .uz {
+        border: 2px dashed var(--border2);
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s;
+      }
+      .uz:hover {
+        border-color: var(--blue);
+      }
+      .uz p {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .uz input {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LOGIN -->
+    <div class="login-screen" id="login-screen">
+      <div class="login-card">
+        <div style="font-size: 36px; margin-bottom: 12px">🔐</div>
+        <h1>Admin Panel</h1>
+        <p>This page is private. Enter the admin password.</p>
+        <div class="fg">
+          <input
+            type="password"
+            id="adm-pwd"
+            placeholder="Admin password"
+            onkeydown="if (event.key === 'Enter') adminLogin();"
+          />
+        </div>
+        <button class="btn btn-y btn-fw" onclick="adminLogin()">Login</button>
+        <div
+          id="adm-err"
+          style="
+            display: none;
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--red);
+          "
+        >
+          Wrong password.
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main" id="admin-main">
+      <div class="sidebar">
+        <div class="sidebar-logo">⚽ Admin Panel</div>
+        <div class="ani active" onclick="showAS('dashboard', this)">
+          📊 Dashboard
+        </div>
+        <div class="ani" onclick="showAS('players', this)">👤 Players</div>
+        <div class="ani" onclick="showAS('fixtures', this)">📅 Fixtures</div>
+        <div class="ani" onclick="showAS('results', this)">⚽ Results</div>
+        <div class="ani" onclick="showAS('news', this)">📰 News</div>
+        <div class="ani" onclick="showAS('gallery', this)">📸 Gallery</div>
+        <div class="ani" onclick="showAS('contacts', this)">📬 Messages</div>
+        <div class="ani" onclick="showAS('vcf', this)">📱 VCF Contacts</div>
+        <div class="ani" onclick="showAS('settings', this)">⚙️ Settings</div>
+        <div class="ani danger" onclick="adminLogout()">🚪 Logout</div>
+      </div>
+
+      <div class="content">
+        <!-- DASHBOARD -->
+        <div class="asec active" id="as-dashboard">
+          <div class="asec-title">Dashboard</div>
+          <div class="g4 mb16" id="dash-stats"></div>
+          <div
+            style="
+              font-size: 14px;
+              font-weight: 600;
+              color: #fff;
+              margin-bottom: 10px;
+            "
+          >
+            Fixtures awaiting confirmation
+          </div>
+          <div id="dash-pending"></div>
+        </div>
+
+        <!-- PLAYERS -->
+        <div class="asec" id="as-players">
+          <div class="asec-title">Manage Players</div>
+          <div class="card" style="padding: 18px; margin-bottom: 16px">
+            <div
+              style="
+                font-size: 13px;
+                font-weight: 600;
+                color: #fff;
+                margin-bottom: 12px;
+              "
+            >
+              Add player manually
+            </div>
+            <div class="g2">
+              <div class="fg">
+                <label class="fl">Name</label
+                ><input type="text" id="ap-name" placeholder="Player name" />
+              </div>
+              <div class="fg">
+                <label class="fl">Team</label
+                ><input type="text" id="ap-team" placeholder="Team name" />
+              </div>
+            </div>
+            <button class="btn btn-p" onclick="adminAddPlayer()">
+              Add Player
+            </button>
+          </div>
+          <div id="players-list"></div>
+        </div>
+
+        <!-- FIXTURES -->
+        <div class="asec" id="as-fixtures">
+          <div class="asec-title">Fixtures</div>
+          <div class="card" style="padding: 18px; margin-bottom: 14px">
+            <div
+              style="
+                font-size: 13px;
+                font-weight: 600;
+                color: #fff;
+                margin-bottom: 12px;
+              "
+            >
+              ⚡ Generate round-robin schedule
+            </div>
+            <p
+              style="font-size: 13px; color: var(--muted); margin-bottom: 13px"
+            >
+              Auto-schedules all players vs each other. Assigns home/away and
+              matchdays.
+            </p>
+            <div class="g2">
+              <div class="fg">
+                <label class="fl">Start date</label
+                ><input type="date" id="fx-start" />
+              </div>
+              <div class="fg">
+                <label class="fl">Days between GWs</label
+                ><input type="number" id="fx-gap" value="3" min="1" max="21" />
+              </div>
+            </div>
+            <button class="btn btn-y" onclick="genFixtures()">
+              Generate All Fixtures
+            </button>
+          </div>
+          <div class="card" style="padding: 18px; margin-bottom: 14px">
+            <div
+              style="
+                font-size: 13px;
+                font-weight: 600;
+                color: #fff;
+                margin-bottom: 12px;
+              "
+            >
+              Add single fixture
+            </div>
+            <div class="g2">
+              <div class="fg">
+                <label class="fl">Home</label
+                ><select id="fx-home"></select>
+              </div>
+              <div class="fg">
+                <label class="fl">Away</label
+                ><select id="fx-away"></select>
+              </div>
+            </div>
+            <div class="g2">
+              <div class="fg">
+                <label class="fl">Date</label><input type="date" id="fx-date" />
+              </div>
+              <div class="fg">
+                <label class="fl">Gameweek</label
+                ><input type="text" id="fx-gw" placeholder="GW1" />
+              </div>
+            </div>
+            <button class="btn btn-p" onclick="addFixture()">
+              Add Fixture
+            </button>
+          </div>
+          <div id="fix-list"></div>
+        </div>
+
+        <!-- RESULTS -->
+        <div class="asec" id="as-results">
+          <div class="asec-title">Enter Results</div>
+          <div class="card" style="padding: 18px; margin-bottom: 16px">
+            <div class="g2">
+              <div class="fg">
+                <label class="fl">Home player</label
+                ><select id="r-home"></select>
+              </div>
+              <div class="fg">
+                <label class="fl">Away player</label
+                ><select id="r-away"></select>
+              </div>
+            </div>
+            <div class="g2">
+              <div class="fg">
+                <label class="fl">Home goals</label
+                ><input type="number" id="r-hg" value="0" min="0" max="20" />
+              </div>
+              <div class="fg">
+                <label class="fl">Away goals</label
+                ><input type="number" id="r-ag" value="0" min="0" max="20" />
+              </div>
+            </div>
+            <div class="g2">
+              <div class="fg">
+                <label class="fl">Gameweek</label
+                ><input type="text" id="r-gw" placeholder="GW1" />
+              </div>
+              <div class="fg">
+                <label class="fl">Date</label><input type="date" id="r-date" />
+              </div>
+            </div>
+            <button class="btn btn-y" onclick="submitResult()">
+              ✅ Save Result
+            </button>
+          </div>
+          <div
+            style="
+              font-size: 13px;
+              font-weight: 600;
+              color: #fff;
+              margin-bottom: 10px;
+            "
+          >
+            Tick off played fixtures
+          </div>
+          <div class="card" id="pending-fix-list"></div>
+        </div>
+
+        <!-- NEWS -->
+        <div class="asec" id="as-news">
+          <div class="asec-title">News & Announcements</div>
+          <div class="card" style="padding: 18px; margin-bottom: 14px">
+            <div class="g2">
+              <div class="fg">
+                <label class="fl">Title</label
+                ><input
+                  type="text"
+                  id="n-title"
+                  placeholder="Announcement title"
+                />
+              </div>
+              <div class="fg">
+                <label class="fl">Tag</label
+                ><select id="n-tag">
+                  <option>Announcement</option>
+                  <option>Result</option>
+                  <option>Fixture</option>
+                  <option>Rules</option>
+                  <option>Award</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg">
+              <label class="fl">Content</label
+              ><textarea
+                id="n-body"
+                placeholder="Write your announcement..."
+              ></textarea>
+            </div>
+            <button class="btn btn-p" onclick="addNews()">Post</button>
+          </div>
+          <div id="news-list-adm"></div>
+        </div>
+
+        <!-- GALLERY -->
+        <div class="asec" id="as-gallery">
+          <div class="asec-title">Gallery</div>
+          <div style="margin-bottom: 16px">
+            <div class="uz" onclick="document.getElementById('gal-up').click()">
+              <input
+                type="file"
+                id="gal-up"
+                accept="image/*"
+                multiple
+                onchange="uploadGallery(this)"
+              />
+              <p>📸 Upload match screenshots or team photos</p>
+            </div>
+          </div>
+          <div class="gg" id="gal-grid-adm"></div>
+        </div>
+
+        <!-- MESSAGES -->
+        <div class="asec" id="as-contacts">
+          <div class="asec-title">Support Messages</div>
+          <div id="contacts-list"></div>
+        </div>
+
+        <!-- VCF CONTACTS -->
+        <div class="asec" id="as-vcf">
+          <div class="asec-title">VCF Submitted Contacts</div>
+          <div id="vcf-list"></div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="asec" id="as-settings">
+          <div class="asec-title">League Settings</div>
+          <div class="card" style="padding: 22px; max-width: 440px">
+            <div class="fg">
+              <label class="fl">League name</label
+              ><input type="text" id="s-ln" />
+            </div>
+            <div class="fg">
+              <label class="fl">Season label</label
+              ><input type="text" id="s-season" placeholder="Season 1" />
+            </div>
+            <div class="fg">
+              <label class="fl">Current champions</label
+              ><input
+                type="text"
+                id="s-champs"
+                placeholder="Player or team name"
+              />
+            </div>
+            <div class="fg">
+              <label class="fl">MVP override</label
+              ><input type="text" id="s-mvp" placeholder="Player name" />
+            </div>
+            <div class="divider"></div>
+            <div class="fg">
+              <label class="fl">New admin password (leave blank to keep)</label
+              ><input type="password" id="s-pwd" placeholder="New password" />
+            </div>
+            <button class="btn btn-y" onclick="saveSettings()">
+              Save Settings
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const API = "/api";
+      let TOKEN = "";
+      let P = [],
+        F = [],
+        R = [];
+
+      function toast(msg, type = "info") {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.className = "toast " + type + " show";
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 3200);
+      }
+
+      async function apiFetch(path, opts = {}) {
+        if (TOKEN) {
+          if (!opts.headers) opts.headers = {};
+          opts.headers["Authorization"] = "Bearer " + TOKEN;
+        }
+        const r = await fetch(API + path, opts);
+        if (!r.ok) {
+          if (r.status === 401 || r.status === 403) {
+            sessionStorage.removeItem("adm_token");
+            TOKEN = "";
+            document.getElementById("login-screen").style.display = "flex";
+            document.getElementById("admin-main").style.display = "none";
+          }
+          throw new Error((await r.json().catch(() => ({}))).error || "Error");
+        }
+        return r.json();
+      }
+
+      async function adminLogin() {
+        const pwd = document.getElementById("adm-pwd").value;
+        try {
+          const d = await apiFetch("/admin/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password: pwd }),
+          });
+          TOKEN = d.token;
+          sessionStorage.setItem("adm_token", TOKEN);
+          document.getElementById("login-screen").style.display = "none";
+          document.getElementById("admin-main").style.display = "grid";
+          loadAll();
+        } catch (e) {
+          document.getElementById("adm-err").style.display = "block";
+        }
+      }
+
+      function adminLogout() {
+        TOKEN = "";
+        sessionStorage.removeItem("adm_token");
+        document.getElementById("login-screen").style.display = "flex";
+        document.getElementById("admin-main").style.display = "none";
+        document.getElementById("adm-pwd").value = "";
+      }
+
+      function showAS(id, el) {
+        document
+          .querySelectorAll(".asec")
+          .forEach((s) => s.classList.remove("active"));
+        document
+          .querySelectorAll(".ani")
+          .forEach((n) => n.classList.remove("active"));
+        document.getElementById("as-" + id).classList.add("active");
+        el.classList.add("active");
+        loadSectionData(id);
+      }
+
+      async function loadSectionData(id) {
+        if (id === "contacts") loadContacts();
+        else if (id === "vcf") loadVcfContacts();
+        else if (id === "gallery") loadGallery();
+        else loadAll();
+      }
+
+      async function loadAll() {
+        try {
+          [P, F, R] = await Promise.all([
+            apiFetch("/players"),
+            apiFetch("/fixtures"),
+            apiFetch("/results"),
+          ]);
+          renderDash();
+          renderPlayersList();
+          renderFixList();
+          renderPendFix();
+          renderNews();
+          popSelects();
+          loadSettings();
+        } catch (e) {
+          toast("Load error: " + e.message, "error");
+        }
+      }
+
+      function ini(name) {
+        return name
+          .split(" ")
+          .map((w) => w[0])
+          .join("")
+          .toUpperCase()
+          .slice(0, 2);
+      }
+      const today = () => new Date().toISOString().split("T")[0];
+
+      function renderDash() {
+        const goals = R.reduce((a, r) => a + r.homeGoals + r.awayGoals, 0);
+        const pend = F.filter((f) => !f.played).length;
+        document.getElementById("dash-stats").innerHTML = [
+          { n: P.length, l: "Players", c: "var(--yellow)" },
+          { n: R.length, l: "Results", c: "var(--yellow)" },
+          { n: pend, l: "Pending", c: "var(--orange)" },
+          { n: goals, l: "Goals", c: "var(--yellow)" },
+        ]
+          .map(
+            (s) =>
+              `<div class="stat-card"><div class="stat-n" style="color:${s.c};">${s.n}</div><div class="stat-l">${s.l}</div></div>`,
+          )
+          .join("");
+        const pf = F.filter((f) => !f.played).slice(0, 6);
+        const dp = document.getElementById("dash-pending");
+        dp.innerHTML = pf.length
+          ? `<div class="card">${pf.map((f) => `<div class="mi"><span class="mtn">${f.home}</span><span class="msb pend">${f.date || "TBD"}</span><span class="mtn r">${f.away}</span><button class="tick-btn ${f.played ? "ticked" : ""}" onclick="tickFix('${f._id}',this)">✓</button></div>`).join("")}</div>`
+          : `<div class="empty">✅ All confirmed!</div>`;
+      }
+
+      function renderPlayersList() {
+        const el = document.getElementById("players-list");
+        if (!el) return;
+        if (!P.length) {
+          el.innerHTML = `<div class="empty">No players yet</div>`;
+          return;
+        }
+        el.innerHTML = `<div class="card"><div style="overflow-x:auto;"><table><thead><tr><th>Player</th><th>Team</th><th>Phone</th><th>Joined</th><th></th></tr></thead><tbody>${P.map((p, i) => `<tr><td><div class="pr"><div class="av">${p.avatar ? `<img src="${p.avatar}"/>` : ini(p.name)}</div><div class="pn">${p.name}</div></div></td><td>${p.team || "—"}</td><td style="font-size:12px;">${p.phone || "—"}</td><td style="font-size:11px;color:var(--muted);">${p.joinedAt ? new Date(p.joinedAt).toLocaleDateString() : ""}</td><td><button class="btn btn-d btn-sm" onclick="rmPlayer('${p._id}','${p.name.replace(/'/g, "\\'")}')">Remove</button></td></tr>`).join("")}</tbody></table></div></div>`;
+      }
+
+      async function adminAddPlayer() {
+        const name = document.getElementById("ap-name").value.trim(),
+          team = document.getElementById("ap-team").value.trim();
+        if (!name) {
+          toast("Enter name", "error");
+          return;
+        }
+        try {
+          const fd = new FormData();
+          fd.append("name", name);
+          fd.append("team", team);
+          await fetch(API + "/players", { method: "POST", body: fd });
+          toast(name + " added", "success");
+          document.getElementById("ap-name").value = "";
+          document.getElementById("ap-team").value = "";
+          await loadAll();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+
+      async function rmPlayer(id, name) {
+        if (!confirm("Remove " + name + "?")) return;
+        try {
+          await apiFetch("/players/" + id, { method: "DELETE" });
+          toast(name + " removed", "info");
+          await loadAll();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+
+      function popSelects() {
+        const ids = ["fx-home", "fx-away", "r-home", "r-away"];
+        ids.forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const cur = el.value;
+          el.innerHTML = P.map(
+            (p) =>
+              `<option value="${p.name}">${p.name}${p.team ? " (" + p.team + ")" : ""}</option>`,
+          ).join("");
+          if (cur) el.value = cur;
+        });
+      }
+
+      async function genFixtures() {
+        const sd = document.getElementById("fx-start").value || today();
+        const gap = parseInt(document.getElementById("fx-gap").value) || 3;
+        if (!confirm("This replaces ALL existing fixtures. Continue?")) return;
+        try {
+          const d = await apiFetch("/fixtures/generate", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + TOKEN,
+            },
+            body: JSON.stringify({ startDate: sd, gapDays: gap }),
+          });
+          toast(
+            "Generated " + d.count + " fixtures across " + d.rounds + " GWs",
+            "success",
+          );
+          await loadAll();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+
+      async function addFixture() {
+        const home = document.getElementById("fx-home").value,
+          away = document.getElementById("fx-away").value,
+          date = document.getElementById("fx-date").value,
+          gw = document.getElementById("fx-gw").value || "GW?";
+        if (!home || !away || home === away) {
+          toast("Select different players", "error");
+          return;
+        }
+        const ds = date
+          ? new Date(date).toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
+          : null;
+        try {
+          await apiFetch("/fixtures", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + TOKEN,
+            },
+            body: JSON.stringify({ home, away, gw, date: ds }),
+          });
+          toast("Fixture added", "success");
+          await loadAll();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+
+      function renderFixList() {
+        const el = document.getElementById("fix-list");
+        if (!el) return;
+        if (!F.length) {
+          el.innerHTML = `<div class="empty">No fixtures yet</div>`;
+          return;
+        }
+        const byGW = {};
+        F.forEach((f) => {
+          if (!byGW[f.gw]) byGW[f.gw] = [];
+          byGW[f.gw].push(f);
+        });
+        el.innerHTML = Object.entries(byGW)
+          .map(
+            ([gw, ms]) =>
+              `<div class="card mb16"><div class="gwd"><span>${gw}</span><span>${ms.filter((m) => m.played).length}/${ms.length}</span></div>${ms.map((f) => `<div class="mi"><span class="mtn">${f.home}</span><span class="msb pend" style="font-size:11px;">${f.date || "TBD"}</span><span class="mtn r">${f.away}</span>${f.played ? '<span class="tag-gn">✓</span>' : '<button class="btn btn-d btn-sm" onclick="resch(\'' + f._id + "')\">Reschedule</button>"}<button class="btn btn-d btn-sm" onclick="delFix('${f._id}')">✕</button></div>`).join("")}</div>`,
+          )
+          .join("");
+      }
+
+      async function delFix(id) {
+        if (!confirm("Delete fixture?")) return;
+        try {
+          await apiFetch("/fixtures/" + id, { method: "DELETE" });
+          toast("Deleted", "info");
+          await loadAll();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+      async function resch(id) {
+        const d = prompt("New date (e.g. 25 Jun 2025):");
+        if (!d) return;
+        try {
+          await apiFetch("/fixtures/" + id + "/reschedule", {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + TOKEN,
+            },
+            body: JSON.stringify({ date: d }),
+          });
+          toast("Rescheduled", "success");
+          await loadAll();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+
+      function renderPendFix() {
+        const el = document.getElementById("pending-fix-list");
+        if (!el) return;
+        const pend = F.filter((f) => !f.played);
+        if (!pend.length) {
+          el.innerHTML = `<div class="empty">✅ All fixtures confirmed!</div>`;
+          return;
+        }
+        el.innerHTML = pend
+          .map(
+            (f) =>
+              `<div class="mi"><span class="mtn">${f.home}</span><span class="msb pend">${f.date || "TBD"}</span><span class="mtn r">${f.away}</span><span style="font-size:11px;color:var(--muted);flex-shrink:0;">${f.gw}</span><button class="tick-btn" onclick="tickFix('${f._id}',this)">✓</button></div>`,
+          )
+          .join("");
+      }
+
+      async function tickFix(id, btn) {
+        try {
+          const f = await apiFetch("/fixtures/" + id + "/tick", {
+            method: "PATCH",
+          });
+          btn.classList.toggle("ticked", f.played);
+          toast(f.played ? "Marked as played" : "Unmarked", "success");
+          await loadAll();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+
+      async function submitResult() {
+        const home = document.getElementById("r-home").value,
+          away = document.getElementById("r-away").value;
+        const hg = parseInt(document.getElementById("r-hg").value) || 0,
+          ag = parseInt(document.getElementById("r-ag").value) || 0;
+        const gw = document.getElementById("r-gw").value || "GW?",
+          date = document.getElementById("r-date").value;
+        if (!home || !away || home === away) {
+          toast("Select different players", "error");
+          return;
+        }
+        try {
+          await apiFetch("/results", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + TOKEN,
+            },
+            body: JSON.stringify({
+              home,
+              away,
+              homeGoals: hg,
+              awayGoals: ag,
+              gw,
+              date,
+            }),
+          });
+          toast(
+            home + " " + hg + "–" + ag + " " + away + " saved ✅",
+            "success",
+          );
+          document.getElementById("r-hg").value = 0;
+          document.getElementById("r-ag").value = 0;
+          document.getElementById("r-gw").value = "";
+          await loadAll();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+
+      async function renderNews() {
+        try {
+          const news = await apiFetch("/news");
+          const el = document.getElementById("news-list-adm");
+          if (!el) return;
+          if (!news.length) {
+            el.innerHTML = `<div class="empty">No news posted</div>`;
+            return;
+          }
+          el.innerHTML = news
+            .map(
+              (n) =>
+                `<div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:start;gap:10px;"><div><div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">${n.tag}</div><div style="font-weight:600;color:#fff;font-size:14px;margin-bottom:3px;">${n.title}</div><div style="font-size:13px;color:var(--muted);">${n.body}</div></div><button class="btn btn-d btn-sm" onclick="delNews('${n._id}')">Delete</button></div>`,
+            )
+            .join("");
+        } catch (e) {}
+      }
+
+      async function addNews() {
+        const title = document.getElementById("n-title").value.trim(),
+          body = document.getElementById("n-body").value.trim(),
+          tag = document.getElementById("n-tag").value;
+        if (!title || !body) {
+          toast("Fill in title and body", "error");
+          return;
+        }
+        try {
+          await apiFetch("/news", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + TOKEN,
+            },
+            body: JSON.stringify({ title, body, tag }),
+          });
+          toast("Posted", "success");
+          document.getElementById("n-title").value = "";
+          document.getElementById("n-body").value = "";
+          renderNews();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+
+      async function delNews(id) {
+        try {
+          await apiFetch("/news/" + id, { method: "DELETE" });
+          toast("Deleted", "info");
+          renderNews();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+
+      async function loadGallery() {
+        try {
+          const g = await apiFetch("/gallery");
+          renderGalleryAdm(g);
+        } catch (e) {}
+      }
+
+      function renderGalleryAdm(gallery) {
+        const el = document.getElementById("gal-grid-adm");
+        if (!el) return;
+        if (!gallery || !gallery.length) {
+          el.innerHTML = `<div style="grid-column:1/-1;padding:30px;text-align:center;color:var(--muted);">No photos</div>`;
+          return;
+        }
+        el.innerHTML = gallery
+          .map(
+            (x) =>
+              `<div class="gi"><img src="${x.url}" style="width:100%;height:100%;object-fit:cover;"/><button onclick="delGal('${x._id}')" style="position:absolute;top:4px;right:4px;background:rgba(255,61,61,0.85);border:none;color:#fff;border-radius:4px;padding:2px 7px;cursor:pointer;font-size:11px;">✕</button></div>`,
+          )
+          .join("");
+      }
+
+      async function uploadGallery(input) {
+        for (const file of Array.from(input.files)) {
+          const fd = new FormData();
+          fd.append("image", file);
+          try {
+            await apiFetch("/gallery", {
+              method: "POST",
+              body: fd,
+            });
+          } catch (e) {
+            toast("Upload failed: " + e.message, "error");
+            return;
+          }
+        }
+        toast("Uploaded!", "success");
+        loadGallery();
+      }
+
+      async function delGal(id) {
+        try {
+          await apiFetch("/gallery/" + id, { method: "DELETE" });
+          toast("Deleted", "info");
+          loadGallery();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+
+      async function loadContacts() {
+        try {
+          const msgs = await apiFetch("/contact");
+          const el = document.getElementById("contacts-list");
+          if (!el) return;
+          if (!msgs.length) {
+            el.innerHTML = `<div class="empty">No messages</div>`;
+            return;
+          }
+          el.innerHTML = `<div class="card"><div style="overflow-x:auto;"><table><thead><tr><th>Name</th><th>Message</th><th>Date</th></tr></thead><tbody>${msgs.map((m) => `<tr><td style="font-weight:600;color:#fff;">${m.name}</td><td>${m.message}</td><td style="font-size:11px;color:var(--muted);">${new Date(m.sentAt || m.createdAt).toLocaleString()}</td></tr>`).join("")}</tbody></table></div></div>`;
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+
+      async function loadVcfContacts() {
+        try {
+          const contacts = await apiFetch("/vcf/contacts");
+          const el = document.getElementById("vcf-list");
+          if (!el) return;
+          if (!contacts.length) {
+            el.innerHTML = `<div class="empty">No submissions yet</div>`;
+            return;
+          }
+          el.innerHTML = `<div class="card"><div style="overflow-x:auto;"><table><thead><tr><th>Name</th><th>Phone</th><th>Date</th></tr></thead><tbody>${contacts.map((c) => `<tr><td style="font-weight:600;color:#fff;">${c.name}</td><td>${c.phone}</td><td style="font-size:11px;color:var(--muted);">${new Date(c.submittedAt || c.createdAt).toLocaleString()}</td></tr>`).join("")}</tbody></table></div></div>`;
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+
+      async function loadSettings() {
+        try {
+          const s = await apiFetch("/settings");
+          const fields = {
+            ["s-ln"]: "leagueName",
+            ["s-season"]: "season",
+            ["s-champs"]: "champions",
+            ["s-mvp"]: "mvp",
+          };
+          Object.entries(fields).forEach(([id, key]) => {
+            const el = document.getElementById(id);
+            if (el && s[key]) el.value = s[key];
+          });
+        } catch (e) {}
+      }
+
+      async function saveSettings() {
+        const ln = document.getElementById("s-ln").value.trim(),
+          se = document.getElementById("s-season").value.trim(),
+          ch = document.getElementById("s-champs").value.trim(),
+          mv = document.getElementById("s-mvp").value.trim(),
+          np = document.getElementById("s-pwd").value.trim();
+        try {
+          await apiFetch("/settings", {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + TOKEN,
+            },
+            body: JSON.stringify({
+              leagueName: ln,
+              season: se,
+              champions: ch,
+              mvp: mv,
+            }),
+          });
+          if (np)
+            toast(
+              "Settings saved. Note: password change requires server restart to take effect.",
+              "info",
+            );
+          else toast("Settings saved", "success");
+          document.getElementById("s-pwd").value = "";
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+
+      // Auto-login from session
+      const saved = sessionStorage.getItem("adm_token");
+      if (saved) {
+        TOKEN = saved;
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("admin-main").style.display = "grid";
+        const today2 = () => new Date().toISOString().split("T")[0];
+        ["fx-start", "fx-date", "r-date"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = today2();
+        });
+        loadAll();
+      } else {
+        ["fx-start", "fx-date", "r-date"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = new Date().toISOString().split("T")[0];
+        });
+      }
+    </script>
+  </body>
+</html>
